@@ -11,8 +11,9 @@
 <style>
 @font-face{font-family:Anuphan;font-weight:100 700;font-display:swap;src:url(font-thai.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
 @font-face{font-family:Anuphan;font-weight:100 700;font-display:swap;src:url(font-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1230);--ink:light-dark(#12173a,#eef0ff);--soft:light-dark(#565c80,#adb3da);--line:light-dark(#cfd5f5,#2c3365);--cover:light-dark(#2340d0,#1d33a6);--tint:light-dark(#edf0ff,#1a2048);--in:light-dark(#00705c,#5fd9bf);--out:light-dark(#c4262e,#ff9296);--sun:#ffd23f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#12173a;--soft:#565c80;--line:#cfd5f5;--cl:#2340d0;--cd:#1d33a6;--cover:var(--cl);--tint:#edf0ff;--in:#00705c;--out:#c4262e;--sun:#ffd23f;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1230;--ink:#eef0ff;--soft:#adb3da;--line:#2c3365;--cover:var(--cd);--tint:#1a2048;--in:#5fd9bf;--out:#ff9296;--on:#0e1230}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1230;--ink:#eef0ff;--soft:#adb3da;--line:#2c3365;--cover:var(--cd);--tint:#1a2048;--in:#5fd9bf;--out:#ff9296;--on:#0e1230}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;font:17px/1.5 Anuphan,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip;padding-bottom:104px}
 h1,h2,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
@@ -103,7 +104,7 @@ h3{font-size:20px;font-weight:700;margin:26px 0 10px;line-height:1.3}.per{margin
 #due{background:var(--tint);border-bottom:1px solid var(--line)}#due .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}#due button{background:var(--cover);color:#fff;font-weight:600;padding:0 16px;flex:none}
 .add{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 .add .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.add button{min-height:60px;font-size:20px;font-weight:600;color:light-dark(#fff,#0e1230)}
+.add button{min-height:60px;font-size:20px;font-weight:600;color:var(--on)}
 #addIn{background:var(--in)}#addOut{background:var(--out)}
 </style>
 <div id="warn" role="status" hidden><div class="wrap" id="warnT"></div></div>
@@ -137,7 +138,7 @@ form{padding:16px;display:grid;gap:14px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--tint);padding:4px;border-radius:12px;border:0;margin:0}
 .seg label{position:relative;display:grid;place-items:center;min-height:50px;font-size:18px;border-radius:9px;font-weight:600;cursor:pointer}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-.seg label:has(:checked){background:var(--cover);color:#fff}.seg label:has([value=in]:checked){background:var(--in);color:light-dark(#fff,#0e1230)}.seg label:has([value=out]:checked){background:var(--out);color:light-dark(#fff,#0e1230)}
+.seg label:has(:checked){background:var(--cover);color:#fff}.seg label:has([value=in]:checked){background:var(--in);color:var(--on)}.seg label:has([value=out]:checked){background:var(--out);color:var(--on)}
 .seg label:has(:focus-visible){outline:3px solid var(--sun);outline-offset:2px}
 .fl{display:grid;gap:4px;font-size:16px;color:var(--soft)}.fl .f{color:var(--ink)}
 #amount{font-size:34px;font-weight:700;min-height:64px}
@@ -277,7 +278,7 @@ function render(){
   const none=!books.length,ok=!!db;
   $('tabs').innerHTML=books.map(b=>`<button data-b="${esc(b.id)}" aria-pressed="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<button data-b="">+ สมุดใหม่</button>';
   const B=books.find(b=>b.id===cur),T=TH[thOf(B)],R=document.documentElement.style;
-  R.setProperty('--cover',`light-dark(${T.c})`);R.setProperty('--sun',T.s);
+  R.setProperty('--cl',T.c[0]);R.setProperty('--cd',T.c[1]);R.setProperty('--sun',T.s);
   const art=B?.img&&isId(B.img)?`<img src="${src(B.img)}" alt="">`:T.a;
   if($('art').dataset.k!==(B?.img||'')+T.n){$('art').dataset.k=(B?.img||'')+T.n;$('art').innerHTML=art}
   if($('tabs').dataset.c!==cur){$('tabs').dataset.c=cur;const a=$('tabs').querySelector('[aria-pressed=true]');if(a)$('tabs').scrollLeft=a.offsetLeft-$('tabs').offsetLeft-16}
@@ -758,7 +759,7 @@ function put(g,im,x,y,w,h,cover){
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(im,x+(w-a)/2,y+(h-b)/2,a,b);g.restore();
 }
 function wrap(g,t,w){
-  const seg=window.Intl?.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(x=>x.segment):t.split(/(?<=\s)/);
+  const seg=window.Intl?.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].map(x=>x.segment):t.match(/\S+\s*|\s+/g)||[];
   const out=[''];
   for(const x of seg){
     if(g.measureText(out.at(-1)+x).width<=w){out[out.length-1]+=x;continue}
